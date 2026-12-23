@@ -1,7 +1,7 @@
 {
   "name": "Lempar",
   "short_name": "Lempar",
-  "description": "Kecilin, ubah, dan gabung gambar atau PDF langsung di browser.",
+  "description": "Kompres, konversi, dan gabungkan gambar atau PDF langsung di browser.",
   "lang": "id",
   "start_url": "/",
   "display": "standalone",

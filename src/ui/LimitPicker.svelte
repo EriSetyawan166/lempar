@@ -25,7 +25,7 @@ function submit(event: SubmitEvent) {
 
 <form onsubmit={submit}>
   <fieldset>
-    <legend>Ukuran paling besar per file</legend>
+    <legend>Ukuran maksimum per file</legend>
     <div class="chips">
       {#each presets as preset (preset)}
         <label>
@@ -35,7 +35,7 @@ function submit(event: SubmitEvent) {
       {/each}
       <label>
         <input type="radio" bind:group={choice} value="custom" />
-        <span>Angka lain</span>
+        <span>Ukuran lain</span>
       </label>
     </div>
   </fieldset>
@@ -49,11 +49,11 @@ function submit(event: SubmitEvent) {
         <option>MB</option>
       </select>
     </div>
-    <p id="limit-hint" class:bad={!limit}>Antara 1 KB dan 999 MB, misalnya 1,5 MB.</p>
+    <p id="limit-hint" class:bad={!limit}>Masukkan 1 KB sampai 999 MB, misalnya 1,5 MB.</p>
   {/if}
 
   <button type="submit" class="btn btn-solid" aria-disabled={!limit || session.running}>
-    <span>{limit ? `Maksimal ${formatBytes(limit)}` : 'Isi angkanya dulu'}</span>
+    <span>{limit ? `Kompres hingga ${formatBytes(limit)}` : 'Masukkan ukuran'}</span>
     <Icon name="go" />
   </button>
 </form>

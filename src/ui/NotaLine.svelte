@@ -17,8 +17,8 @@ async function save(output: Output) {
 </script>
 
 {#snippet download(output: Output)}
-  <button type="button" class="btn" aria-label="Download {output.name}" onclick={() => save(output)}>
-    <Icon name="download" /> Download
+  <button type="button" class="btn" aria-label="Unduh {output.name}" onclick={() => save(output)}>
+    <Icon name="download" /> Unduh
   </button>
 {/snippet}
 
@@ -26,13 +26,13 @@ async function save(output: Output) {
   <p class="name">{job.name}</p>
 
   {#if job.status === 'waiting'}
-    <p class="soft">Nunggu giliran</p>
+    <p class="soft">Menunggu</p>
   {:else if job.status === 'working'}
     <p class="soft">
-      {job.total ? `Halaman ${job.page} dari ${job.total}` : 'Lagi diproses'}
+      {job.total ? `Halaman ${job.page} dari ${job.total}` : 'Sedang diproses'}
     </p>
     <progress max={job.total} value={job.total ? job.page : undefined}
-      aria-label="Kemajuan {job.name}"></progress>
+      aria-label="Progres {job.name}"></progress>
   {:else if job.status === 'error'}
     <p class="error">
       {job.culprit && job.culprit !== job.name ? `${job.culprit}: ` : ''}{errorText[job.code ?? 'failed']}
@@ -41,7 +41,7 @@ async function save(output: Output) {
     <p class="sizes">
       <span>{formatBytes(job.before)}</span>
       <Icon name="go" />
-      <span class="visually-hidden">jadi</span>
+      <span class="visually-hidden">menjadi</span>
       <strong>{formatBytes(after)}</strong>
       <em class:bigger={after > job.before}>{sizeChange(job.before, after)}</em>
     </p>
@@ -58,7 +58,7 @@ async function save(output: Output) {
       </div>
     {:else}
       <details>
-        <summary>{job.outputs.length} file, download satu-satu</summary>
+        <summary>{job.outputs.length} file, unduh satu per satu</summary>
         <ul>
           {#each job.outputs as output (output.name)}
             <li class="result">

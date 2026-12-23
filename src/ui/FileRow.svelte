@@ -40,7 +40,7 @@ async function remove(button: HTMLButtonElement) {
     <p class="name">{item.file.name}</p>
     <p class="meta">
       {#if item.kind === 'unknown'}
-        Format ini nggak bisa dibuka, jadi dilewatin
+        Format tidak didukung, akan dilewati
       {:else}
         {item.kind.toUpperCase()}, {formatBytes(item.file.size)}
       {/if}

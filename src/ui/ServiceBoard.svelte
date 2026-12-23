@@ -11,9 +11,9 @@ const goals = $derived(suggestGoals(kinds));
 </script>
 
 <section class="board" aria-labelledby="services-title">
-  <h2 id="services-title">Mau diapain?</h2>
+  <h2 id="services-title">Pilih tindakan</h2>
   {#if goals.length === 0}
-    <p>Belum ada file yang bisa dibuka. Tambahin gambar atau PDF.</p>
+    <p>Belum ada file yang didukung. Tambahkan gambar atau PDF.</p>
   {:else}
     <ul>
       {#each goals as goal (goal.id)}

@@ -31,7 +31,7 @@ function submit(event: SubmitEvent) {
 </script>
 
 <details>
-  <summary>Atur sendiri</summary>
+  <summary>Pengaturan khusus</summary>
   <form onsubmit={submit}>
     <label>
       Format hasil
@@ -44,18 +44,18 @@ function submit(event: SubmitEvent) {
 
     {#if !isMerge}
       <label>
-        Lebar paling besar (px)
+        Lebar maksimum (px)
         <input class="field" type="text" inputmode="numeric" bind:value={width}
-          placeholder="Boleh kosong" aria-invalid={badWidth} />
-        <small class:bad={badWidth}>16 sampai 16384. Gambar yang lebih kecil dibiarin.</small>
+          placeholder="Opsional" aria-invalid={badWidth} />
+        <small class:bad={badWidth}>16 sampai 16384. Gambar yang lebih kecil tidak diperbesar.</small>
       </label>
     {/if}
 
     <label>
-      Ukuran paling besar (MB)
+      Ukuran maksimum (MB)
       <input class="field" type="text" inputmode="decimal" bind:value={maxMb}
         placeholder="Tanpa batas" aria-invalid={badSize} />
-      <small class:bad={badSize}>Misalnya 0,5 buat 500 KB.</small>
+      <small class:bad={badSize}>Misalnya 0,5 untuk 500 KB.</small>
     </label>
 
     {#if hasQuality}
@@ -73,16 +73,16 @@ function submit(event: SubmitEvent) {
     {:else}
       <small>
         {to === 'png'
-          ? 'PNG nggak punya setelan kualitas.'
+          ? 'PNG tidak memiliki pengaturan kualitas.'
           : isMerge
-            ? 'Lebar dan kualitas nggak ngaruh kalau digabung jadi PDF.'
-            : 'Kualitasnya ngikutin batas ukuran.'}
+            ? 'Lebar dan kualitas tidak berlaku untuk penggabungan PDF.'
+            : 'Kualitas disesuaikan dengan ukuran maksimum.'}
       </small>
     {/if}
 
-    <small>Buat PDF yang formatnya tetap, cuma batas ukuran yang ngaruh.</small>
+    <small>Untuk PDF dengan format asli, hanya ukuran maksimum yang berlaku.</small>
     <button type="submit" class="btn btn-solid" aria-disabled={invalid || session.running}>
-      Mulai
+      Konversi
     </button>
   </form>
 </details>

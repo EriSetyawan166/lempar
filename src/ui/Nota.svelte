@@ -27,7 +27,7 @@ async function copy() {
   try {
     await navigator.clipboard.writeText(link);
     copied = 'yes';
-    session.notice = 'Link setelan udah di-copy.';
+    session.notice = 'Link pengaturan disalin.';
   } catch {
     copied = 'failed';
   }
@@ -53,11 +53,11 @@ async function saveAll() {
   <section class="nota" aria-labelledby="nota-title" tabindex="-1" use:reveal>
     <header>
       <div>
-        <h2 id="nota-title">{session.running ? 'Lagi diproses' : 'Nota'}</h2>
+        <h2 id="nota-title">{session.running ? 'Sedang diproses' : 'Hasil'}</h2>
         <p>{describeRecipe(session.recipe)}</p>
       </div>
       {#if !session.running && succeeded > 0}
-        <Stamp text={succeeded === session.jobs.length ? 'BERES' : 'SEBAGIAN'} />
+        <Stamp text={succeeded === session.jobs.length ? 'SELESAI' : 'SEBAGIAN'} />
       {/if}
     </header>
 
@@ -75,27 +75,27 @@ async function saveAll() {
       {#if session.running}
         <p>{session.finished.length} dari {session.jobs.length} selesai</p>
         <button type="button" class="btn" onclick={() => session.cancel()}>
-          <Icon name="close" /> Batal
+          <Icon name="close" /> Batalkan
         </button>
       {:else}
         {#if outputs.length > 1}
           <button type="button" class="btn btn-solid" aria-disabled={zipping} onclick={saveAll}>
             <Icon name="download" />
-            {zipping ? 'Bikin zip...' : 'Download semua (.zip)'}
+            {zipping ? 'Membuat ZIP...' : 'Unduh semua (ZIP)'}
           </button>
         {/if}
         <button type="button" class="btn" onclick={copy}>
           <Icon name="link" />
-          {copied === 'yes' ? 'Link udah di-copy' : 'Copy link setelan ini'}
+          {copied === 'yes' ? 'Link disalin' : 'Salin link pengaturan'}
         </button>
       {/if}
     </div>
     {#if zipError}
-      <p class="error" role="alert">Zip-nya gagal dibuat. Download satu-satu aja.</p>
+      <p class="error" role="alert">File ZIP gagal dibuat. Unduh hasilnya satu per satu.</p>
     {/if}
     {#if copied === 'failed'}
       <label>
-        Browser nggak ngizinin copy otomatis. Copy dari sini:
+        Link tidak bisa disalin otomatis. Salin dari sini:
         <input class="field" readonly value={link} onfocus={(e) => e.currentTarget.select()} />
       </label>
     {/if}

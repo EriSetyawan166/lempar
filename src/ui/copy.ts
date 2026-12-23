@@ -13,22 +13,21 @@ export const targetLabels: Record<Target, string> = {
 };
 
 export const noteText: Record<Note, string> = {
-  'limit-missed': 'Nggak bisa sekecil itu. Ini ukuran paling kecil yang bisa dicapai.',
-  'animation-lost': 'Animasinya hilang, yang kesimpan cuma gambar pertama.',
-  'resized-to-fit': 'Resolusinya ikut diturunin biar muat.',
-  'kept-original': 'File aslinya udah pas, jadi nggak diubah.',
-  'nothing-to-shrink': 'Nggak ada foto yang bisa dikecilin di PDF ini, jadi isinya sama.',
+  'limit-missed': 'Batas ukuran tidak tercapai. Ini ukuran terkecil yang bisa dihasilkan.',
+  'animation-lost': 'Animasi tidak didukung. Hanya gambar pertama yang disimpan.',
+  'resized-to-fit': 'Resolusi diturunkan untuk memenuhi batas ukuran.',
+  'kept-original': 'File asli sudah sesuai, jadi tidak diubah.',
+  'nothing-to-shrink': 'PDF ini tidak berisi foto yang bisa dikompres.',
 };
 
 export const errorText: Record<ErrorCode, string> = {
   unsupported:
-    'Format ini belum bisa dibuka. Yang bisa: JPG, PNG, WebP, AVIF, GIF, BMP, SVG, HEIC, PDF.',
-  damaged: 'Filenya rusak atau kepotong. Coba download atau minta kirim ulang.',
-  encrypted: 'PDF ini pakai password. Simpan dulu versi tanpa password, baru masukin ke sini.',
-  'too-large': 'Gambarnya terlalu besar. Kecilin dulu resolusinya di aplikasi lain.',
-  cancelled: 'Dibatalin.',
-  failed:
-    'Gagal, dan penyebabnya nggak ketahuan. Coba file ini sendirian, atau muat ulang halaman.',
+    'Format tidak didukung. Gunakan JPG, PNG, WebP, AVIF, GIF, BMP, SVG, HEIC, atau PDF.',
+  damaged: 'File rusak atau tidak lengkap. Coba dengan salinan lain.',
+  encrypted: 'PDF dilindungi kata sandi. Hapus kata sandinya, lalu coba lagi.',
+  'too-large': 'Resolusi gambar terlalu besar. Turunkan resolusinya, lalu coba lagi.',
+  cancelled: 'Dibatalkan.',
+  failed: 'File gagal diproses. Muat ulang halaman, lalu coba lagi dengan file ini saja.',
 };
 
 export interface GoalCopy {
@@ -42,28 +41,28 @@ export function goalCopy(goal: Goal, kinds: FileKind[]): GoalCopy {
   switch (goal.id) {
     case 'jpg':
       return {
-        title: 'Foto iPhone jadi JPG',
-        detail: onlyHeic ? 'Biar bisa dibuka di mana aja' : 'Semua file di sini ikut jadi JPG',
+        title: 'Konversi ke JPG',
+        detail: onlyHeic
+          ? 'Agar foto iPhone bisa dibuka di semua perangkat'
+          : 'Berlaku untuk semua gambar',
       };
     case 'web':
-      return { title: 'Kecilin buat web', detail: 'Jadi WebP, lebar paling besar 1920 px' };
+      return { title: 'Kompres untuk web', detail: 'WebP, lebar maks. 1920 px' };
     case 'merge':
       return kinds.length > 1
-        ? { title: 'Gabung jadi satu PDF', detail: 'Urutannya sesuai daftar file' }
-        : { title: 'Jadiin PDF', detail: 'Gambarnya ditaruh di halaman A4' };
+        ? { title: 'Gabungkan ke PDF', detail: 'Sesuai urutan file' }
+        : { title: 'Konversi ke PDF', detail: 'Halaman ukuran A4' };
     case 'pages':
-      return { title: 'Tiap halaman jadi JPG', detail: 'Satu gambar per halaman' };
+      return { title: 'Konversi ke JPG', detail: 'Satu gambar per halaman' };
     case 'limit':
       return { title: 'Batas ukuran', detail: 'Format tetap sama' };
   }
 }
 
 export function describeRecipe({ to, maxWidth, maxBytes, quality }: Recipe): string {
-  const parts = [
-    to === 'asal' ? 'format tetap' : `jadi ${to === 'pdf' ? 'satu PDF' : targetLabels[to]}`,
-  ];
+  const parts = [targetLabels[to]];
   if (maxWidth) parts.push(`lebar maks. ${maxWidth} px`);
-  if (maxBytes) parts.push(`paling besar ${formatBytes(maxBytes)}`);
+  if (maxBytes) parts.push(`ukuran maks. ${formatBytes(maxBytes)}`);
   if (quality) parts.push(`kualitas ${quality}`);
   return parts.join(', ');
 }
@@ -71,6 +70,6 @@ export function describeRecipe({ to, maxWidth, maxBytes, quality }: Recipe): str
 /** How a result compares to its source, in words. */
 export function sizeChange(before: number, after: number): string {
   const percent = Math.round((Math.abs(before - after) / Math.max(before, 1)) * 100);
-  if (percent === 0) return 'sama besar';
+  if (percent === 0) return 'ukuran sama';
   return after < before ? `hemat ${percent}%` : `lebih besar ${percent}%`;
 }

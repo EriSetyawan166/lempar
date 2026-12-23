@@ -5,7 +5,7 @@
 <header>
   <div class="inner">
     <h1>Lempar</h1>
-    <p>Kecilin, ubah, atau gabung gambar dan PDF. <strong>Filenya nggak keluar dari perangkat kamu.</strong></p>
+    <p>Kompres dan konversi gambar atau PDF. <strong>File Anda tidak diunggah ke server.</strong></p>
   </div>
 </header>
 

@@ -38,7 +38,7 @@ function paste(event: ClipboardEvent) {
 
 {#if depth > 0}
   <div class="veil" aria-hidden="true">
-    <p>Lepas di sini</p>
+    <p>Lepaskan file</p>
   </div>
 {/if}
 

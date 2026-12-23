@@ -48,7 +48,7 @@ class Session {
     const list = [...files];
     if (list.length === 0) return;
     if (this.running) {
-      this.notice = 'Masih diproses. Tunggu selesai atau batalin dulu.';
+      this.notice = 'Proses masih berjalan. Tunggu sampai selesai atau batalkan.';
       return;
     }
     const added = await Promise.all(
@@ -61,7 +61,7 @@ class Session {
     );
     this.items.push(...added);
     this.#clearResults();
-    this.notice = `${added.length} file ditambahin.`;
+    this.notice = `${added.length} file ditambahkan.`;
     if (this.linked && this.known.length > 0) await this.run(this.linked);
   }
 
@@ -96,7 +96,7 @@ class Session {
   dropLinked(): void {
     this.linked = null;
     history.replaceState(null, '', location.pathname);
-    this.notice = 'Setelan dari link nggak dipakai.';
+    this.notice = 'Pengaturan dari link diabaikan.';
   }
 
   cancel(): void {
@@ -127,7 +127,7 @@ class Session {
     this.recipe = recipe;
     this.problem = '';
     this.running = true;
-    this.notice = 'Mulai diproses.';
+    this.notice = 'Proses dimulai.';
     const controller = new AbortController();
     this.#controller = controller;
 
@@ -140,13 +140,15 @@ class Session {
         controller.signal,
       );
       const failed = this.jobs.filter((job) => job.status === 'error').length;
-      if (controller.signal.aborted) this.notice = 'Dibatalin.';
-      else if (failed > 0) this.notice = `Selesai, ${failed} gagal. Penyebabnya ada di nota.`;
-      else this.notice = 'Beres. Hasilnya udah bisa di-download.';
+      if (controller.signal.aborted) this.notice = 'Dibatalkan.';
+      else if (failed > 0)
+        this.notice = `Selesai, ${failed} gagal. Lihat penyebabnya di bagian hasil.`;
+      else this.notice = 'Selesai. Hasil siap diunduh.';
     } catch (error) {
       console.error(error);
       this.jobs = [];
-      this.problem = 'Ada bagian halaman yang gagal dimuat. Cek internet, terus muat ulang.';
+      this.problem =
+        'Lempar gagal dimuat sepenuhnya. Periksa koneksi internet, lalu muat ulang halaman.';
     } finally {
       this.running = false;
     }

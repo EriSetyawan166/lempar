@@ -2,12 +2,12 @@
 import FilePicker from './FilePicker.svelte';
 
 const services = [
-  ['Kecilin buat web', 'jadi WebP, lebar 1920 px'],
-  ['Maksimal 2 MB', 'atau angka lain'],
-  ['Foto iPhone jadi JPG', 'dari HEIC'],
-  ['Gabung jadi satu PDF', 'foto dan PDF'],
-  ['PDF jadi gambar', 'per halaman'],
-  ['Atur sendiri', 'format, lebar, kualitas'],
+  ['Kompres untuk web', 'WebP, lebar maks. 1920 px'],
+  ['Batasi ukuran file', 'misalnya maks. 2 MB'],
+  ['HEIC ke JPG', 'foto iPhone'],
+  ['Gabungkan ke PDF', 'gambar dan PDF'],
+  ['PDF ke JPG', 'satu gambar per halaman'],
+  ['Pengaturan khusus', 'format, lebar, kualitas'],
 ];
 </script>
 
@@ -19,20 +19,20 @@ const services = [
       <path d="M130 12v12h12M108 36h24M108 46h24M108 56h15" />
     </g>
   </svg>
-  <h2 id="counter-title">Taruh file di sini</h2>
-  <p>Tarik ke halaman ini, paste, atau pilih sendiri.</p>
+  <h2 id="counter-title">Pilih gambar atau PDF</h2>
+  <p>Tarik ke halaman ini, tempel, atau pilih dari perangkat.</p>
   <FilePicker label="Pilih file" solid />
   <p class="formats">JPG, PNG, WebP, AVIF, GIF, BMP, SVG, HEIC, dan PDF</p>
 </section>
 
 <section class="board" aria-labelledby="board-title">
-  <h2 id="board-title">Bisa buat apa aja</h2>
+  <h2 id="board-title">Fitur</h2>
   <ul>
     {#each services as [name, detail] (name)}
       <li><span>{name}</span><i></i><span class="detail">{detail}</span></li>
     {/each}
   </ul>
-  <p>Sekali kebuka, halaman ini bisa dipakai tanpa internet.</p>
+  <p>Bisa digunakan tanpa internet setelah kunjungan pertama.</p>
 </section>
 
 <style>
