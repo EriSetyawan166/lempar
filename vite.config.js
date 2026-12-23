@@ -18,6 +18,14 @@ export default defineConfig({
   build: { target: 'es2022' },
   worker: { format: 'es' },
   optimizeDeps: {
+    // Lazy imports are listed here, or Vite finds them late and reloads the page mid-conversion.
+    include: [
+      '@cantoo/pdf-lib',
+      '@jsquash/webp > wasm-feature-detect',
+      'fflate',
+      'libheif-js/libheif-wasm/libheif-bundle.mjs',
+      'pdfjs-dist',
+    ],
     exclude: ['@jsquash/avif', '@jsquash/jpeg', '@jsquash/oxipng', '@jsquash/webp'],
   },
   preview: { headers: productionHeaders },

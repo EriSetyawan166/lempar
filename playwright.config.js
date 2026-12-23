@@ -8,9 +8,16 @@ export default defineConfig({
   reporter: 'line',
   // Uses the installed Chrome instead of downloading another browser.
   use: { baseURL: 'http://localhost:4173', channel: 'chrome' },
-  webServer: {
-    command: 'pnpm preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      // The built site, with the production security headers.
+      command: 'pnpm preview --port 4173 --strictPort',
+      url: 'http://localhost:4173',
+    },
+    {
+      // The engine harness, which is never part of the build.
+      command: 'pnpm dev --port 4174 --strictPort',
+      url: 'http://localhost:4174/e2e/harness/',
+    },
+  ],
 });
