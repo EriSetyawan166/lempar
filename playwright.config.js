@@ -5,6 +5,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   timeout: 45_000,
+  // Compressing a photo takes seconds, more so on a busy machine.
+  expect: { timeout: 15_000 },
   reporter: 'line',
   // Uses the installed Chrome instead of downloading another browser.
   use: { baseURL: 'http://localhost:4173', channel: 'chrome' },
