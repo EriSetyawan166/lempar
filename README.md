@@ -1,13 +1,11 @@
 # Lempar
 
-Lempar filenya, bilang maunya apa. Nggak ada yang di-upload.
+Lempar mengecilkan, mengubah, dan menggabung gambar serta PDF di browser. File tidak dikirim ke server.
 
-Lempar mengecilkan, mengubah, dan menggabung gambar serta PDF langsung di browser.
-
-- **Batas ukuran.** Bilang "maksimal 500 KB", Lempar mencari mutu terbaik yang masih muat.
+- **Batas ukuran.** Bilang "maksimal 500 KB", Lempar mencari kualitas terbaik yang masih muat.
 - **Foto iPhone.** HEIC jadi JPG.
 - **PDF.** Gabung gambar dan PDF, kecilkan PDF tanpa merusak teksnya, atau ubah halaman jadi gambar.
-- **Link resep.** Simpan pengaturan dalam link, misalnya `?ke=webp&lebar=1200&maks=500kb`.
+- **Link setelan.** Simpan setelan dalam link, misalnya `?ke=webp&lebar=1200&maks=500kb`.
 - **Offline.** Setelah kunjungan pertama, Lempar jalan tanpa internet.
 
 ## Privasi

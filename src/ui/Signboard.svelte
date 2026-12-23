@@ -5,7 +5,7 @@
 <header>
   <div class="inner">
     <h1>Lempar</h1>
-    <p>Lempar filenya, bilang maunya apa. <strong>Nggak ada yang di-upload.</strong></p>
+    <p>Kecilin, ubah, atau gabung gambar dan PDF. <strong>Filenya nggak keluar dari perangkat kamu.</strong></p>
   </div>
 </header>
 

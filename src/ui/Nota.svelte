@@ -27,7 +27,7 @@ async function copy() {
   try {
     await navigator.clipboard.writeText(link);
     copied = 'yes';
-    session.notice = 'Link resep tersalin.';
+    session.notice = 'Link setelan udah di-copy.';
   } catch {
     copied = 'failed';
   }
@@ -53,13 +53,17 @@ async function saveAll() {
   <section class="nota" aria-labelledby="nota-title" tabindex="-1" use:reveal>
     <header>
       <div>
-        <h2 id="nota-title">{session.running ? 'Lagi dikerjakan' : 'Nota'}</h2>
+        <h2 id="nota-title">{session.running ? 'Lagi diproses' : 'Nota'}</h2>
         <p>{describeRecipe(session.recipe)}</p>
       </div>
       {#if !session.running && succeeded > 0}
         <Stamp text={succeeded === session.jobs.length ? 'BERES' : 'SEBAGIAN'} />
       {/if}
     </header>
+
+    {#if session.problem}
+      <p class="error" role="alert">{session.problem}</p>
+    {/if}
 
     <ul>
       {#each session.jobs as job (job.id)}
@@ -71,27 +75,27 @@ async function saveAll() {
       {#if session.running}
         <p>{session.finished.length} dari {session.jobs.length} selesai</p>
         <button type="button" class="btn" onclick={() => session.cancel()}>
-          <Icon name="close" /> Batalkan
+          <Icon name="close" /> Batal
         </button>
       {:else}
         {#if outputs.length > 1}
           <button type="button" class="btn btn-solid" aria-disabled={zipping} onclick={saveAll}>
             <Icon name="download" />
-            {zipping ? 'Membungkus...' : 'Unduh semua (.zip)'}
+            {zipping ? 'Bikin zip...' : 'Download semua (.zip)'}
           </button>
         {/if}
         <button type="button" class="btn" onclick={copy}>
           <Icon name="link" />
-          {copied === 'yes' ? 'Link tersalin' : 'Salin link resep'}
+          {copied === 'yes' ? 'Link udah di-copy' : 'Copy link setelan ini'}
         </button>
       {/if}
     </div>
     {#if zipError}
-      <p class="error" role="alert">Zip gagal dibuat. Unduh hasilnya satu-satu.</p>
+      <p class="error" role="alert">Zip-nya gagal dibuat. Download satu-satu aja.</p>
     {/if}
     {#if copied === 'failed'}
       <label>
-        Browser menolak menyalin. Salin manual:
+        Browser nggak ngizinin copy otomatis. Copy dari sini:
         <input class="field" readonly value={link} onfocus={(e) => e.currentTarget.select()} />
       </label>
     {/if}

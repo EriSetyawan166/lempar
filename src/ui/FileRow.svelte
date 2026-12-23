@@ -40,7 +40,7 @@ async function remove(button: HTMLButtonElement) {
     <p class="name">{item.file.name}</p>
     <p class="meta">
       {#if item.kind === 'unknown'}
-        Format nggak dikenal, bakal dilewati
+        Format ini nggak bisa dibuka, jadi dilewatin
       {:else}
         {item.kind.toUpperCase()}, {formatBytes(item.file.size)}
       {/if}
@@ -55,7 +55,7 @@ async function remove(button: HTMLButtonElement) {
       aria-disabled={last || session.running} onclick={(e) => move(1, e.currentTarget)}>
       <Icon name="down" />
     </button>
-    <button type="button" class="btn btn-icon" data-remove aria-label="Buang {item.file.name}"
+    <button type="button" class="btn btn-icon" data-remove aria-label="Hapus {item.file.name}"
       aria-disabled={session.running} onclick={(e) => remove(e.currentTarget)}>
       <Icon name="close" />
     </button>

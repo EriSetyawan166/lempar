@@ -46,8 +46,8 @@ function submit(event: SubmitEvent) {
       <label>
         Lebar paling besar (px)
         <input class="field" type="text" inputmode="numeric" bind:value={width}
-          placeholder="Biarkan kosong" aria-invalid={badWidth} />
-        <small class:bad={badWidth}>16 sampai 16384. Gambar kecil nggak dibesarkan.</small>
+          placeholder="Boleh kosong" aria-invalid={badWidth} />
+        <small class:bad={badWidth}>16 sampai 16384. Gambar yang lebih kecil dibiarin.</small>
       </label>
     {/if}
 
@@ -55,17 +55,17 @@ function submit(event: SubmitEvent) {
       Ukuran paling besar (MB)
       <input class="field" type="text" inputmode="decimal" bind:value={maxMb}
         placeholder="Tanpa batas" aria-invalid={badSize} />
-      <small class:bad={badSize}>Contoh 0,5 untuk 500 KB.</small>
+      <small class:bad={badSize}>Misalnya 0,5 buat 500 KB.</small>
     </label>
 
     {#if hasQuality}
       <div class="quality">
         <label class="check">
-          <input type="checkbox" bind:checked={autoQuality} /> Mutu otomatis
+          <input type="checkbox" bind:checked={autoQuality} /> Kualitas otomatis
         </label>
         {#if !autoQuality}
           <label class="range">
-            <input type="range" min="1" max="100" bind:value={quality} aria-label="Mutu" />
+            <input type="range" min="1" max="100" bind:value={quality} aria-label="Kualitas" />
             <output>{quality}</output>
           </label>
         {/if}
@@ -73,16 +73,16 @@ function submit(event: SubmitEvent) {
     {:else}
       <small>
         {to === 'png'
-          ? 'PNG nggak punya pilihan mutu.'
+          ? 'PNG nggak punya setelan kualitas.'
           : isMerge
-            ? 'Lebar dan mutu nggak dipakai saat menggabung PDF.'
-            : 'Kalau ada batas ukuran, mutunya dicari sendiri.'}
+            ? 'Lebar dan kualitas nggak ngaruh kalau digabung jadi PDF.'
+            : 'Kualitasnya ngikutin batas ukuran.'}
       </small>
     {/if}
 
-    <small>Untuk PDF dengan format asli, cuma batas ukuran yang berpengaruh.</small>
+    <small>Buat PDF yang formatnya tetap, cuma batas ukuran yang ngaruh.</small>
     <button type="submit" class="btn btn-solid" aria-disabled={invalid || session.running}>
-      Kerjakan
+      Mulai
     </button>
   </form>
 </details>

@@ -33,7 +33,6 @@ import { session } from './ui/session.svelte';
 <p class="visually-hidden" role="status">{session.notice}</p>
 
 <footer>
-  <p>Berkasmu diolah di perangkat ini dan nggak di-upload.</p>
   <p>Lempar {__APP_VERSION__}</p>
 </footer>
 

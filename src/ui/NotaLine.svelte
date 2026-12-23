@@ -17,8 +17,8 @@ async function save(output: Output) {
 </script>
 
 {#snippet download(output: Output)}
-  <button type="button" class="btn" aria-label="Unduh {output.name}" onclick={() => save(output)}>
-    <Icon name="download" /> Unduh
+  <button type="button" class="btn" aria-label="Download {output.name}" onclick={() => save(output)}>
+    <Icon name="download" /> Download
   </button>
 {/snippet}
 
@@ -26,10 +26,10 @@ async function save(output: Output) {
   <p class="name">{job.name}</p>
 
   {#if job.status === 'waiting'}
-    <p class="soft">Antre</p>
+    <p class="soft">Nunggu giliran</p>
   {:else if job.status === 'working'}
     <p class="soft">
-      {job.total ? `Halaman ${job.page} dari ${job.total}` : 'Lagi dikerjakan'}
+      {job.total ? `Halaman ${job.page} dari ${job.total}` : 'Lagi diproses'}
     </p>
     <progress max={job.total} value={job.total ? job.page : undefined}
       aria-label="Kemajuan {job.name}"></progress>
@@ -58,7 +58,7 @@ async function save(output: Output) {
       </div>
     {:else}
       <details>
-        <summary>{job.outputs.length} hasil, unduh satu-satu</summary>
+        <summary>{job.outputs.length} file, download satu-satu</summary>
         <ul>
           {#each job.outputs as output (output.name)}
             <li class="result">

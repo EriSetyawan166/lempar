@@ -35,6 +35,8 @@ class Session {
   limit = $state(parseRecipe(location.search)?.maxBytes ?? 2_000_000);
   running = $state(false);
   notice = $state('');
+  /** Shown on the receipt when nothing could be converted at all. */
+  problem = $state('');
 
   known = $derived(this.items.filter((item) => item.kind !== 'unknown'));
   finished = $derived(this.jobs.filter((job) => job.status === 'done' || job.status === 'error'));
@@ -46,7 +48,7 @@ class Session {
     const list = [...files];
     if (list.length === 0) return;
     if (this.running) {
-      this.notice = 'Masih dikerjakan. Tunggu selesai atau batalkan dulu.';
+      this.notice = 'Masih diproses. Tunggu selesai atau batalin dulu.';
       return;
     }
     const added = await Promise.all(
@@ -59,7 +61,7 @@ class Session {
     );
     this.items.push(...added);
     this.#clearResults();
-    this.notice = `${added.length} berkas ditaruh di meja.`;
+    this.notice = `${added.length} file ditambahin.`;
     if (this.linked && this.known.length > 0) await this.run(this.linked);
   }
 
@@ -69,7 +71,7 @@ class Session {
     if (!item) return;
     if (item.thumb) URL.revokeObjectURL(item.thumb);
     this.#clearResults();
-    this.notice = `${item.file.name} diambil dari meja.`;
+    this.notice = `${item.file.name} dihapus dari daftar.`;
   }
 
   move(id: number, step: -1 | 1): void {
@@ -88,13 +90,13 @@ class Session {
     for (const item of this.items) if (item.thumb) URL.revokeObjectURL(item.thumb);
     this.items = [];
     this.#clearResults();
-    this.notice = 'Meja sudah kosong.';
+    this.notice = 'Semua file dihapus dari daftar.';
   }
 
   dropLinked(): void {
     this.linked = null;
     history.replaceState(null, '', location.pathname);
-    this.notice = 'Resep dari link dibatalkan.';
+    this.notice = 'Setelan dari link nggak dipakai.';
   }
 
   cancel(): void {
@@ -117,14 +119,15 @@ class Session {
       ? [
           waiting(
             -1,
-            sources.length === 1 ? (sources[0]?.file.name ?? 'PDF') : `${sources.length} berkas`,
+            sources.length === 1 ? (sources[0]?.file.name ?? 'PDF') : `${sources.length} file`,
             sources.reduce((sum, { file }) => sum + file.size, 0),
           ),
         ]
       : sources.map(({ id, file }) => waiting(id, file.name, file.size));
     this.recipe = recipe;
+    this.problem = '';
     this.running = true;
-    this.notice = 'Mulai dikerjakan.';
+    this.notice = 'Mulai diproses.';
     const controller = new AbortController();
     this.#controller = controller;
 
@@ -137,13 +140,13 @@ class Session {
         controller.signal,
       );
       const failed = this.jobs.filter((job) => job.status === 'error').length;
-      if (controller.signal.aborted) this.notice = 'Dibatalkan.';
-      else if (failed > 0) this.notice = `Selesai, ${failed} gagal. Alasannya ada di nota.`;
-      else this.notice = 'Beres. Hasilnya siap diunduh.';
+      if (controller.signal.aborted) this.notice = 'Dibatalin.';
+      else if (failed > 0) this.notice = `Selesai, ${failed} gagal. Penyebabnya ada di nota.`;
+      else this.notice = 'Beres. Hasilnya udah bisa di-download.';
     } catch (error) {
       console.error(error);
       this.jobs = [];
-      this.notice = 'Alat pengolahnya gagal dimuat. Cek koneksi, lalu muat ulang halaman.';
+      this.problem = 'Ada bagian halaman yang gagal dimuat. Cek internet, terus muat ulang.';
     } finally {
       this.running = false;
     }

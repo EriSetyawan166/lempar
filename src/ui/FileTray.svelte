@@ -5,16 +5,16 @@ import { session } from './session.svelte';
 </script>
 
 <section class="sheet" aria-labelledby="tray-title">
-  <h2 id="tray-title">Di meja: {session.items.length} berkas</h2>
+  <h2 id="tray-title">{session.items.length} file</h2>
   <ol>
     {#each session.items as item, index (item.id)}
       <FileRow {item} {index} />
     {/each}
   </ol>
   <div class="foot">
-    <FilePicker label="Tambah berkas" />
+    <FilePicker label="Tambah file" />
     <button type="button" class="clear" disabled={session.running} onclick={() => session.clear()}>
-      Kosongkan meja
+      Hapus semua
     </button>
   </div>
 </section>

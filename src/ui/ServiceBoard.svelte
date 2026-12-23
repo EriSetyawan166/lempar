@@ -13,7 +13,7 @@ const goals = $derived(suggestGoals(kinds));
 <section class="board" aria-labelledby="services-title">
   <h2 id="services-title">Mau diapain?</h2>
   {#if goals.length === 0}
-    <p>Belum ada berkas yang bisa dibaca. Tambah gambar atau PDF dulu.</p>
+    <p>Belum ada file yang bisa dibuka. Tambahin gambar atau PDF.</p>
   {:else}
     <ul>
       {#each goals as goal (goal.id)}

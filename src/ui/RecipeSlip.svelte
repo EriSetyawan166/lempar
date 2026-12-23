@@ -4,12 +4,12 @@ import { session } from './session.svelte';
 </script>
 
 {#if session.linked}
-  <aside aria-label="Resep dari link">
+  <aside aria-label="Setelan dari link">
     <p>
-      <strong>Link ini bawa resep:</strong>
-      {describeRecipe(session.linked)}. Berkas yang kamu taruh langsung dikerjakan.
+      <strong>Link ini udah ada setelannya:</strong>
+      {describeRecipe(session.linked)}. File yang kamu masukin langsung diproses.
     </p>
-    <button type="button" class="btn" onclick={() => session.dropLinked()}>Batalkan resep</button>
+    <button type="button" class="btn" onclick={() => session.dropLinked()}>Pilih sendiri aja</button>
   </aside>
 {/if}
 

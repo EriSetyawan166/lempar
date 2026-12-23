@@ -13,23 +13,22 @@ export const targetLabels: Record<Target, string> = {
 };
 
 export const noteText: Record<Note, string> = {
-  'limit-missed':
-    'Batasnya nggak kekejar, ini hasil terkecil yang bisa dibuat. Coba batas yang lebih longgar.',
-  'animation-lost': 'Animasinya hilang. Yang tersimpan satu gambar diam.',
-  'resized-to-fit': 'Ukuran gambarnya ikut diperkecil biar muat.',
-  'kept-original': 'Aslinya sudah memenuhi, jadi nggak diutak-atik.',
-  'nothing-to-shrink': 'Nggak ada foto di PDF ini yang bisa dipadatkan. Isinya tetap sama.',
+  'limit-missed': 'Nggak bisa sekecil itu. Ini ukuran paling kecil yang bisa dicapai.',
+  'animation-lost': 'Animasinya hilang, yang kesimpan cuma gambar pertama.',
+  'resized-to-fit': 'Resolusinya ikut diturunin biar muat.',
+  'kept-original': 'File aslinya udah pas, jadi nggak diubah.',
+  'nothing-to-shrink': 'Nggak ada foto yang bisa dikecilin di PDF ini, jadi isinya sama.',
 };
 
 export const errorText: Record<ErrorCode, string> = {
   unsupported:
-    'Format ini belum bisa dibaca. Pakai JPG, PNG, WebP, AVIF, GIF, BMP, SVG, HEIC, atau PDF.',
-  damaged: 'Berkasnya rusak atau nggak lengkap. Unduh atau salin ulang aslinya, lalu taruh lagi.',
-  encrypted:
-    'PDF ini dikunci kata sandi. Simpan salinan tanpa sandi dulu, lalu taruh salinannya di sini.',
-  'too-large': 'Kegedean buat perangkat ini. Perkecil resolusinya atau coba di komputer.',
-  cancelled: 'Dibatalkan. Pilih layanan lagi kalau mau lanjut.',
-  failed: 'Gagal diproses. Coba berkas ini sendirian, atau muat ulang halaman.',
+    'Format ini belum bisa dibuka. Yang bisa: JPG, PNG, WebP, AVIF, GIF, BMP, SVG, HEIC, PDF.',
+  damaged: 'Filenya rusak atau kepotong. Coba download atau minta kirim ulang.',
+  encrypted: 'PDF ini pakai password. Simpan dulu versi tanpa password, baru masukin ke sini.',
+  'too-large': 'Gambarnya terlalu besar. Kecilin dulu resolusinya di aplikasi lain.',
+  cancelled: 'Dibatalin.',
+  failed:
+    'Gagal, dan penyebabnya nggak ketahuan. Coba file ini sendirian, atau muat ulang halaman.',
 };
 
 export interface GoalCopy {
@@ -44,16 +43,14 @@ export function goalCopy(goal: Goal, kinds: FileKind[]): GoalCopy {
     case 'jpg':
       return {
         title: 'Foto iPhone jadi JPG',
-        detail: onlyHeic
-          ? 'HEIC jadi JPG, bisa dibuka di mana saja'
-          : 'Semua berkas di meja ikut jadi JPG',
+        detail: onlyHeic ? 'Biar bisa dibuka di mana aja' : 'Semua file di sini ikut jadi JPG',
       };
     case 'web':
-      return { title: 'Kecilin buat web', detail: 'WebP, lebar paling besar 1920 px' };
+      return { title: 'Kecilin buat web', detail: 'Jadi WebP, lebar paling besar 1920 px' };
     case 'merge':
       return kinds.length > 1
-        ? { title: 'Gabung jadi satu PDF', detail: 'Urutannya ikut susunan di meja' }
-        : { title: 'Jadiin PDF', detail: 'Satu berkas PDF' };
+        ? { title: 'Gabung jadi satu PDF', detail: 'Urutannya sesuai daftar file' }
+        : { title: 'Jadiin PDF', detail: 'Gambarnya ditaruh di halaman A4' };
     case 'pages':
       return { title: 'Tiap halaman jadi JPG', detail: 'Satu gambar per halaman' };
     case 'limit':
@@ -67,7 +64,7 @@ export function describeRecipe({ to, maxWidth, maxBytes, quality }: Recipe): str
   ];
   if (maxWidth) parts.push(`lebar maks. ${maxWidth} px`);
   if (maxBytes) parts.push(`paling besar ${formatBytes(maxBytes)}`);
-  if (quality) parts.push(`mutu ${quality}`);
+  if (quality) parts.push(`kualitas ${quality}`);
   return parts.join(', ');
 }
 
