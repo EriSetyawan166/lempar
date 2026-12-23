@@ -5,5 +5,5 @@
     <path fill="#ffe45e" d="M200 112h130l66 66v212H200z"/>
     <path fill="none" stroke="#131a33" stroke-width="22" d="M330 112v66h66M238 240h120M238 290h120M238 340h72"/>
   </g>
-  <path fill="none" stroke="#fff" stroke-width="28" stroke-dasharray="44 30" d="M72 420c6-90 40-156 100-190"/>
+  <path fill="none" stroke="#fff" stroke-width="28" stroke-dasharray="44 34" d="M72 420c6-90 40-156 100-190"/>
 </svg>
