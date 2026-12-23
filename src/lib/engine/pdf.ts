@@ -1,12 +1,4 @@
-import {
-  EncryptedPDFError,
-  PDFArray,
-  PDFDocument,
-  PDFName,
-  PDFNumber,
-  PDFRawStream,
-  type PDFRef,
-} from '@cantoo/pdf-lib';
+import { PDFArray, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef } from '@cantoo/pdf-lib';
 import { ConvertError, withSource } from '../errors';
 import { decode, encode, render } from './image';
 import type { Note, PdfOutput, PdfSource } from './protocol';
@@ -27,12 +19,15 @@ const LEVELS = [
 
 async function open(bytes: ArrayBuffer): Promise<PDFDocument> {
   try {
-    const document = await PDFDocument.load(bytes, { updateMetadata: false });
+    // The empty password opens PDFs that only restrict editing. Every viewer opens those too.
+    const document = await PDFDocument.load(bytes, { updateMetadata: false, password: '' });
     // Loading forgives a lot. Counting the pages is what fails when the file is broken.
     if (document.getPageCount() === 0) throw new Error('no pages');
     return document;
   } catch (error) {
-    throw new ConvertError(error instanceof EncryptedPDFError ? 'encrypted' : 'damaged', error);
+    // The library has no error class for a wrong password, only this message.
+    const needsPassword = error instanceof Error && /password/i.test(error.message);
+    throw new ConvertError(needsPassword ? 'encrypted' : 'damaged', error);
   }
 }
 
@@ -95,12 +90,23 @@ function channelsOf(stream: PDFRawStream): number {
   return 0;
 }
 
+/** Transparency masks look like grey photos, but they break when stored as a colour JPEG. */
+function findMasks(document: PDFDocument): Set<PDFRef> {
+  const masks = new Set<PDFRef>();
+  for (const [, object] of document.context.enumerateIndirectObjects()) {
+    const mask = object instanceof PDFRawStream && object.dict.get(PDFName.of('SMask'));
+    if (mask instanceof PDFRef) masks.add(mask);
+  }
+  return masks;
+}
+
 function findPhotos(document: PDFDocument): [PDFRef, PDFRawStream][] {
+  const masks = findMasks(document);
   return document.context
     .enumerateIndirectObjects()
     .filter((entry): entry is [PDFRef, PDFRawStream] => {
-      const [, object] = entry;
-      if (!(object instanceof PDFRawStream)) return false;
+      const [ref, object] = entry;
+      if (!(object instanceof PDFRawStream) || masks.has(ref)) return false;
       const { dict } = object;
       const filter = dict.lookup(PDFName.of('Filter'));
       const isJpeg =

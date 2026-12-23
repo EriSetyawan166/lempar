@@ -2,9 +2,8 @@ import { ConvertError } from '../errors';
 import { type FileKind, isAnimated } from '../files';
 import { fitToSize } from '../fit';
 import type { EncodedImage, ImageFormat, ImageOptions, Note } from './protocol';
+import { assertSize } from './size';
 
-/** Above this, browsers start to fail or run out of memory. */
-const MAX_PIXELS = 120_000_000;
 const DEFAULT_QUALITY = 80;
 
 type Picture = ImageBitmap | OffscreenCanvas;
@@ -24,10 +23,6 @@ async function decodeHeic(bytes: ArrayBuffer): Promise<ImageBitmap> {
   });
   image.free();
   return createImageBitmap(pixels);
-}
-
-function assertSize(width: number, height: number): void {
-  if (width * height > MAX_PIXELS) throw new ConvertError('too-large');
 }
 
 export async function decode(kind: FileKind, bytes: ArrayBuffer): Promise<ImageBitmap> {
@@ -137,6 +132,7 @@ export async function convertImage(
       const { attempt, fits } = await fitToSize({
         maxBytes,
         hasQuality: format !== 'png',
+        maxQuality: options.quality,
         encode: encodeAt,
       });
       if (!fits) notes.push('limit-missed');

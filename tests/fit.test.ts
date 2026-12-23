@@ -48,6 +48,17 @@ describe('fitToSize', () => {
     expect(attempt.quality).toBeGreaterThanOrEqual(45);
   });
 
+  it('never goes above the quality that was asked for', async () => {
+    const encode = photo(1_000_000);
+    const { attempt } = await fitToSize({
+      maxBytes: 900_000,
+      hasQuality: true,
+      maxQuality: 20,
+      encode,
+    });
+    expect(attempt).toMatchObject({ quality: 20, scale: 1 });
+  });
+
   it('only changes the scale for lossless formats', async () => {
     const encode = vi.fn(async (_quality: number, scale: number) => ({
       value: scale,

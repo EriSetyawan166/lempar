@@ -93,6 +93,53 @@ test('stops quickly when cancelled', async ({ page }) => {
   expect(elapsed).toBeLessThan(2000);
 });
 
+test('does not open waiting files after a cancel', async ({ page }) => {
+  const { opened, errors } = await page.evaluate(async () => {
+    const { photo, run } = window.harness;
+    const picture = await photo(3000, 2000);
+    const files = Array.from({ length: 8 }, (_, i) => new File([picture], `${i}.jpg`));
+    return run(files, { to: 'avif' }, 150);
+  });
+  expect(errors).toEqual(Array(8).fill('cancelled'));
+  expect(opened).toBeLessThanOrEqual(3);
+});
+
+test('refuses an SVG that is too large to draw', async ({ page }) => {
+  const { errors } = await page.evaluate(() => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="12000" height="12000"/>';
+    return window.harness.run([new File([svg], 'peta.svg')], { to: 'webp', maxWidth: 100 });
+  });
+  expect(errors).toEqual(['too-large']);
+});
+
+test('keeps see-through photos visible when it shrinks a PDF', async ({ page }) => {
+  const { outputs, errors } = await page.evaluate(async () => {
+    const { pdfWithMask, run } = window.harness;
+    return run([new File([await pdfWithMask()], 'desain.pdf')], { to: 'asal', maxBytes: 300_000 });
+  });
+  expect(errors).toEqual([]);
+  expect(outputs[0]?.size).toBeLessThanOrEqual(300_000);
+  // The photo is never close to white, so white means that it went missing.
+  expect(Math.min(...(outputs[0]?.middle ?? [255]))).toBeLessThan(230);
+});
+
+test('opens a PDF that only restricts editing, not one that needs a password', async ({ page }) => {
+  const results = await page.evaluate(async () => {
+    const { lockedPdf, run } = window.harness;
+    const open = new File([await lockedPdf({ ownerPassword: 'rahasia' })], 'a.pdf');
+    const secret = { ownerPassword: 'rahasia', userPassword: 'buka' };
+    const locked = new File([await lockedPdf(secret)], 'b.pdf');
+    return [
+      await run([open], { to: 'pdf' }),
+      await run([open], { to: 'asal' }),
+      await run([locked], { to: 'pdf' }),
+      await run([locked], { to: 'asal' }),
+    ];
+  });
+  expect(results.map(({ errors }) => errors)).toEqual([[], [], ['encrypted'], ['encrypted']]);
+  expect(results[0]?.outputs[0]?.pdf?.pages).toBe(1);
+});
+
 test('merges images and PDFs in order', async ({ page }) => {
   const { outputs } = await page.evaluate(async () => {
     const { photo, pdfWithPhotos, run } = window.harness;

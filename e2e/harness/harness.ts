@@ -1,4 +1,5 @@
-import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream, StandardFonts } from '@cantoo/pdf-lib';
+import encodeJpeg from '@jsquash/jpeg/encode';
 import { getDocument } from 'pdfjs-dist';
 // Imported for its side effect: it tells pdf.js where its worker is.
 import '../../src/lib/engine/pages';
@@ -38,6 +39,50 @@ async function pdfWithPhotos(count: number): Promise<Blob> {
   return new Blob([(await document.save()).slice()], { type: 'application/pdf' });
 }
 
+/** One photo that is see-through by means of a grey JPEG, as design programs save it. */
+async function pdfWithMask(): Promise<Blob> {
+  const document = await PDFDocument.create();
+  const image = await document.embedJpg(await (await photo(1600, 1200)).arrayBuffer());
+  document.addPage([600, 450]).drawImage(image, { x: 0, y: 0, width: 600, height: 450 });
+  await document.flush();
+  const grey = new ImageData(new Uint8ClampedArray(1600 * 1200 * 4).fill(255), 1600, 1200);
+  // 1 is greyscale in MozJPEG.
+  const mask = new Uint8Array(await encodeJpeg(grey, { color_space: 1 }));
+  const dict = document.context.obj({
+    Type: 'XObject',
+    Subtype: 'Image',
+    Width: 1600,
+    Height: 1200,
+    ColorSpace: 'DeviceGray',
+    BitsPerComponent: 8,
+    Filter: 'DCTDecode',
+  });
+  const ref = document.context.register(PDFRawStream.of(dict, mask));
+  const stream = document.context.lookup(image.ref, PDFRawStream);
+  stream.dict.set(PDFName.of('SMask'), ref);
+  return new Blob([(await document.save()).slice()], { type: 'application/pdf' });
+}
+
+async function lockedPdf(passwords: { ownerPassword: string; userPassword?: string }) {
+  const document = await PDFDocument.create();
+  document.addPage([300, 300]);
+  document.encrypt(passwords);
+  return new Blob([(await document.save()).slice()], { type: 'application/pdf' });
+}
+
+/** The colour in the middle of the first page, as [red, green, blue, alpha]. */
+async function middleOfPage(pdf: Blob): Promise<number[]> {
+  let picture: Blob | undefined;
+  await convert([new File([pdf], 'a.pdf')], { to: 'png' }, (event) => {
+    if (event.type === 'done') picture = event.outputs[0]?.blob;
+  });
+  if (!picture) return [];
+  const bitmap = await createImageBitmap(picture);
+  const context = new OffscreenCanvas(1, 1).getContext('2d');
+  context?.drawImage(bitmap, -Math.floor(bitmap.width / 2), -Math.floor(bitmap.height / 2));
+  return [...(context?.getImageData(0, 0, 1, 1).data ?? [])];
+}
+
 async function readPdf(blob: Blob) {
   const document = await getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
   const texts: string[] = [];
@@ -62,6 +107,7 @@ async function describeOutput({ name, blob, notes, width, height }: Output) {
     decoded: decoded && [decoded.width, decoded.height],
     corner: corner ? [...corner.getImageData(0, 0, 1, 1).data] : undefined,
     pdf: blob.type === 'application/pdf' ? await readPdf(blob) : undefined,
+    middle: blob.type === 'application/pdf' ? await middleOfPage(blob) : undefined,
   };
 }
 
@@ -73,10 +119,11 @@ async function run(files: File[], recipe: Recipe, cancelAfter?: number) {
   await convert(files, recipe, (event) => events.push(event), controller.signal);
   const elapsed = Math.round(performance.now() - started);
   const errors = events.flatMap((event) => (event.type === 'error' ? [event.code] : []));
+  const opened = events.filter((event) => event.type === 'start').length;
   const outputs = events.flatMap((event) => (event.type === 'done' ? event.outputs : []));
-  return { elapsed, errors, outputs: await Promise.all(outputs.map(describeOutput)) };
+  return { elapsed, opened, errors, outputs: await Promise.all(outputs.map(describeOutput)) };
 }
 
-const harness = { photo, pdfWithPhotos, run };
+const harness = { photo, pdfWithPhotos, pdfWithMask, lockedPdf, run };
 export type Harness = typeof harness;
 Object.assign(window, { harness });

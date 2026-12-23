@@ -3,6 +3,7 @@ import { detectKind, type FileKind, renamed } from '../files';
 import type { Recipe } from '../recipe';
 import { poolSize, runInWorker } from './pool';
 import type { ImageFormat, Note, PdfSource } from './protocol';
+import { assertSize } from './size';
 
 export type { Note } from './protocol';
 
@@ -44,13 +45,16 @@ async function rasterizeSvg(file: Blob): Promise<ImageBitmap> {
     const image = new Image();
     image.src = url;
     await image.decode();
+    const width = image.naturalWidth || 1024;
+    const height = image.naturalHeight || 1024;
+    assertSize(width, height);
     const canvas = document.createElement('canvas');
-    canvas.width = image.naturalWidth || 1024;
-    canvas.height = image.naturalHeight || 1024;
-    canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d')?.drawImage(image, 0, 0, width, height);
     return await createImageBitmap(canvas);
   } catch (error) {
-    throw new ConvertError('damaged', error);
+    throw error instanceof ConvertError ? error : new ConvertError('damaged', error);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -118,6 +122,7 @@ async function convertOne(
 async function mergeAll(files: File[], recipe: Recipe, signal?: AbortSignal): Promise<Output[]> {
   const sources: PdfSource[] = [];
   for (const [index, file] of files.entries()) {
+    signal?.throwIfAborted();
     sources.push(await withSource(index, () => readSource(file)));
   }
   const { bytes, notes } = await runInWorker(
@@ -136,11 +141,14 @@ export async function convert(
   signal?: AbortSignal,
 ): Promise<void> {
   const track = async (index: number, work: () => Promise<Output[]>) => {
+    // Files that were still waiting are not opened after a cancel.
+    if (signal?.aborted) return onEvent({ type: 'error', index, code: 'cancelled' });
     onEvent({ type: 'start', index });
     try {
       onEvent({ type: 'done', index, outputs: await work() });
     } catch (error) {
-      const code = signal?.aborted ? 'cancelled' : toErrorCode(error);
+      if (signal?.aborted) return onEvent({ type: 'error', index, code: 'cancelled' });
+      const code = toErrorCode(error);
       if (code === 'failed') console.error(error);
       const source = error instanceof ConvertError ? error.source : undefined;
       onEvent({ type: 'error', index, code, source });
