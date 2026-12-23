@@ -1,0 +1,14 @@
+{
+  "name": "Lempar",
+  "short_name": "Lempar",
+  "description": "Kecilin, ubah, dan gabung gambar atau PDF langsung di browser.",
+  "lang": "id",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e2e8e6",
+  "theme_color": "#1533a6",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "maskable" }
+  ]
+}

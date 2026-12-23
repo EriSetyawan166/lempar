@@ -1,0 +1,148 @@
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo.woff2") format("woff2");
+  font-weight: 400 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Permanent Marker";
+  src: url("/fonts/permanent-marker.woff2") format("woff2");
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--counter);
+  color: var(--ink);
+  font-family: var(--font-text);
+  line-height: 1.45;
+  accent-color: var(--sign);
+  caret-color: var(--sign);
+  scrollbar-color: var(--sign) var(--counter);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--hvs-yellow);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h2 {
+  font-size: 1.6rem;
+  font-weight: 850;
+  font-stretch: 75%;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select,
+summary,
+label {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  font-weight: 700;
+}
+
+.btn:hover {
+  background: var(--hvs-blue);
+}
+
+.btn:active {
+  translate: 0 1px;
+}
+
+.btn-solid {
+  border-color: var(--sign);
+  background: var(--sign);
+  color: var(--on-sign);
+}
+
+.btn-solid:hover {
+  background: var(--sign-deep);
+}
+
+.btn-icon {
+  width: var(--tap);
+  padding: 0;
+}
+
+.btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.field {
+  width: 100%;
+  min-height: var(--tap);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.sheet {
+  background: var(--sheet);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  box-shadow: var(--paper-shadow);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
