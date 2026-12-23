@@ -1,0 +1,11 @@
+# Supply-chain settings: https://pnpm.io/supply-chain-security
+# Wait 7 days before accepting a newly published version.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+# Refuse a version whose publishing trust level dropped.
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+# Dependency install scripts stay blocked unless they are listed here.
+strictDepBuilds: true
+allowBuilds: {}
+savePrefix: ""

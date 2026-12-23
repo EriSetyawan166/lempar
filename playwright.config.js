@@ -1,0 +1,16 @@
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  workers: 3,
+  timeout: 45_000,
+  reporter: 'line',
+  // Uses the installed Chrome instead of downloading another browser.
+  use: { baseURL: 'http://localhost:4173', channel: 'chrome' },
+  webServer: {
+    command: 'pnpm preview --port 4173 --strictPort',
+    url: 'http://localhost:4173',
+    reuseExistingServer: false,
+  },
+});
