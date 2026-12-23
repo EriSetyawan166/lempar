@@ -11,6 +11,7 @@ describe('recipe links', () => {
   it.each<Recipe>([
     { to: 'webp', maxWidth: 1200, maxBytes: 500_000, quality: 80 },
     { to: 'asal', maxBytes: 1_500_000 },
+    { to: 'asal', maxBytes: 1_000_000_000 },
     { to: 'pdf' },
   ])('survives a round trip: %o', (recipe) => {
     expect(parseRecipe(serializeRecipe(recipe))).toEqual(recipe);

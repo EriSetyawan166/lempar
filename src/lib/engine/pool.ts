@@ -44,7 +44,7 @@ export function runInWorker<R extends Request>(
       // A worker that failed may hold a broken decoder, so it is not reused.
       release(data.ok);
       if (data.ok) resolve(data.value as OutputOf<R>);
-      else reject(new ConvertError(data.code, data.detail));
+      else reject(new ConvertError(data.code, data.detail, data.source));
     };
     worker.onerror = (event) => {
       release(false);

@@ -7,7 +7,7 @@ import {
   PDFRawStream,
   type PDFRef,
 } from '@cantoo/pdf-lib';
-import { ConvertError } from '../errors';
+import { ConvertError, withSource } from '../errors';
 import { decode, encode, render } from './image';
 import type { Note, PdfOutput, PdfSource } from './protocol';
 
@@ -27,7 +27,10 @@ const LEVELS = [
 
 async function open(bytes: ArrayBuffer): Promise<PDFDocument> {
   try {
-    return await PDFDocument.load(bytes, { updateMetadata: false });
+    const document = await PDFDocument.load(bytes, { updateMetadata: false });
+    // Loading forgives a lot. Counting the pages is what fails when the file is broken.
+    if (document.getPageCount() === 0) throw new Error('no pages');
+    return document;
   } catch (error) {
     throw new ConvertError(error instanceof EncryptedPDFError ? 'encrypted' : 'damaged', error);
   }
@@ -63,14 +66,13 @@ async function addImagePage(document: PDFDocument, source: PdfSource): Promise<v
 /** Joins images and PDFs into one document, in the given order. */
 export async function merge(sources: PdfSource[], maxBytes?: number): Promise<PdfOutput> {
   const document = await PDFDocument.create();
-  for (const source of sources) {
-    if (source.kind === 'pdf') {
+  for (const [index, source] of sources.entries()) {
+    await withSource(index, async () => {
+      if (source.kind !== 'pdf') return addImagePage(document, source);
       const other = await open(source.bytes);
       const pages = await document.copyPages(other, other.getPageIndices());
       for (const page of pages) document.addPage(page);
-    } else {
-      await addImagePage(document, source);
-    }
+    });
   }
   const bytes = toBuffer(await document.save());
   if (maxBytes && bytes.byteLength > maxBytes) return shrink(bytes, maxBytes);

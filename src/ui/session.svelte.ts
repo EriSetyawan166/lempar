@@ -19,6 +19,8 @@ export interface Job {
   total?: number;
   outputs: Output[];
   code?: ErrorCode;
+  /** Name of the file that made a merge fail. */
+  culprit?: string;
 }
 
 const PREVIEWABLE: FileKind[] = ['jpg', 'png', 'webp', 'avif', 'gif', 'bmp', 'svg'];
@@ -131,7 +133,7 @@ class Session {
       await convert(
         sources.map(({ file }) => file),
         recipe,
-        (event) => this.#apply(event),
+        (event) => this.#apply(event, sources),
         controller.signal,
       );
       const failed = this.jobs.filter((job) => job.status === 'error').length;
@@ -147,7 +149,7 @@ class Session {
     }
   }
 
-  #apply(event: EngineEvent): void {
+  #apply(event: EngineEvent, sources: Item[]): void {
     const job = this.jobs[Math.max(event.index, 0)];
     if (!job) return;
     if (event.type === 'start') job.status = 'working';
@@ -160,6 +162,7 @@ class Session {
     } else {
       job.status = 'error';
       job.code = event.code;
+      if (event.source !== undefined) job.culprit = sources[event.source]?.file.name;
     }
     if (job.status !== 'working') {
       this.notice = `${this.finished.length} dari ${this.jobs.length} selesai.`;

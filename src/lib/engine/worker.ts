@@ -28,6 +28,7 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
     reply = {
       ok: false,
       code,
+      source: error instanceof ConvertError ? error.source : undefined,
       detail: String(error instanceof Error ? (error.cause ?? error) : error),
     };
   }

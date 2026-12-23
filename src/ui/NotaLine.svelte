@@ -34,7 +34,9 @@ async function save(output: Output) {
     <progress max={job.total} value={job.total ? job.page : undefined}
       aria-label="Kemajuan {job.name}"></progress>
   {:else if job.status === 'error'}
-    <p class="error">{errorText[job.code ?? 'failed']}</p>
+    <p class="error">
+      {job.culprit && job.culprit !== job.name ? `${job.culprit}: ` : ''}{errorText[job.code ?? 'failed']}
+    </p>
   {:else}
     <p class="sizes">
       <span>{formatBytes(job.before)}</span>

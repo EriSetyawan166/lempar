@@ -1,4 +1,4 @@
-import { ConvertError, type ErrorCode, toErrorCode } from '../errors';
+import { ConvertError, type ErrorCode, toErrorCode, withSource } from '../errors';
 import { detectKind, type FileKind, renamed } from '../files';
 import type { Recipe } from '../recipe';
 import { poolSize, runInWorker } from './pool';
@@ -20,7 +20,8 @@ export type EngineEvent =
   | { type: 'start'; index: number }
   | { type: 'page'; index: number; page: number; total: number }
   | { type: 'done'; index: number; outputs: Output[] }
-  | { type: 'error'; index: number; code: ErrorCode };
+  /** `source` is the position of the file that made a merge fail. */
+  | { type: 'error'; index: number; code: ErrorCode; source?: number };
 
 const mimeTypes: Record<ImageFormat | 'pdf', string> = {
   jpg: 'image/jpeg',
@@ -116,7 +117,9 @@ async function convertOne(
 
 async function mergeAll(files: File[], recipe: Recipe, signal?: AbortSignal): Promise<Output[]> {
   const sources: PdfSource[] = [];
-  for (const file of files) sources.push(await readSource(file));
+  for (const [index, file] of files.entries()) {
+    sources.push(await withSource(index, () => readSource(file)));
+  }
   const { bytes, notes } = await runInWorker(
     { type: 'merge', sources, maxBytes: recipe.maxBytes },
     signal,
@@ -139,7 +142,8 @@ export async function convert(
     } catch (error) {
       const code = signal?.aborted ? 'cancelled' : toErrorCode(error);
       if (code === 'failed') console.error(error);
-      onEvent({ type: 'error', index, code });
+      const source = error instanceof ConvertError ? error.source : undefined;
+      onEvent({ type: 'error', index, code, source });
     }
   };
 

@@ -40,4 +40,5 @@ export type Request =
 export type PdfOutput = { bytes: ArrayBuffer; notes: Note[] };
 
 export type Reply =
-  { ok: true; value: EncodedImage | PdfOutput } | { ok: false; code: ErrorCode; detail: string };
+  | { ok: true; value: EncodedImage | PdfOutput }
+  | { ok: false; code: ErrorCode; detail: string; source?: number };

@@ -80,6 +80,28 @@ test('merges into a PDF and splits that PDF into pages', async ({ page }) => {
   await expect(page.getByText('2 hasil, unduh satu-satu')).toBeVisible();
 });
 
+test('names the file that makes a merge fail', async ({ page }) => {
+  await page.setInputFiles(picker, [
+    await picture(page, 'a.jpg', 300, 200),
+    { name: 'rusak.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 rusak') },
+  ]);
+  await page.getByRole('button', { name: /Gabung jadi satu PDF/ }).click();
+  await expect(page.getByText(/^rusak\.pdf: Berkasnya rusak/)).toBeVisible();
+});
+
+test('follows custom settings and copies them as a link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setInputFiles(picker, await picture(page, 'foto.jpg', 800, 600));
+  await page.getByText('Atur sendiri').click();
+  await page.getByLabel('Format hasil').selectOption('png');
+  await page.getByLabel('Lebar paling besar').fill('400');
+  await page.getByRole('button', { name: 'Kerjakan' }).click();
+  await expect(page.getByText('foto.png, 400 × 300 px')).toBeVisible();
+  await page.getByRole('button', { name: 'Salin link resep' }).click();
+  await expect(page.getByRole('button', { name: 'Link tersalin' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\?ke=png&lebar=400$/);
+});
+
 test('runs a recipe from a shared link', async ({ page }) => {
   await page.goto('/?ke=webp&lebar=320');
   await expect(page.getByLabel('Resep dari link')).toContainText('320 px');

@@ -30,7 +30,7 @@ function parseInteger(value: string | null, min: number, max: number): number | 
 
 /** Reads "500kb", "2mb" or "1,5 MB". */
 export function parseSize(value: string | null): number | undefined {
-  const match = /^\s*(\d{1,6}(?:[.,]\d{1,3})?)\s*(kb|mb)\s*$/i.exec(value ?? '');
+  const match = /^\s*(\d{1,7}(?:[.,]\d{1,3})?)\s*(kb|mb)\s*$/i.exec(value ?? '');
   if (!match?.[1] || !match[2]) return undefined;
   const scale = match[2].toLowerCase() === 'mb' ? 1_000_000 : 1_000;
   const bytes = Math.round(Number(match[1].replace(',', '.')) * scale);
