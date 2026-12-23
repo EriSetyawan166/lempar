@@ -1,6 +1,6 @@
 {
   "name": "lempar",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Konverter gambar dan PDF yang bekerja sepenuhnya di browser.",
   "license": "MIT",
