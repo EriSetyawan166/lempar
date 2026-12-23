@@ -20,7 +20,19 @@ describe('fitToSize', () => {
   it('finds the highest quality that fits without shrinking the picture', async () => {
     const encode = photo(1_000_000);
     const { attempt } = await fitToSize({ maxBytes: 490_000, hasQuality: true, encode });
-    expect(attempt).toMatchObject({ quality: 70, scale: 1 });
+    expect(attempt.scale).toBe(1);
+    expect(attempt.bytes).toBeLessThanOrEqual(490_000);
+    expect(attempt.bytes).toBeGreaterThanOrEqual(490_000 * 0.98);
+  });
+
+  it('needs only a few tries, because each one is slow', async () => {
+    for (let maxBytes = 30_000; maxBytes < 840_000; maxBytes += 10_000) {
+      const encode = vi.fn(photo(1_000_000));
+      const { attempt, fits } = await fitToSize({ maxBytes, hasQuality: true, encode });
+      expect(fits).toBe(true);
+      expect(attempt.bytes).toBeLessThanOrEqual(maxBytes);
+      expect(encode.mock.calls.length).toBeLessThanOrEqual(6);
+    }
   });
 
   it('shrinks the picture when quality alone is not enough', async () => {

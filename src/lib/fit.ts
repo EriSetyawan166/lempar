@@ -8,6 +8,25 @@ export interface Attempt<T> {
 const MIN_QUALITY = 45;
 const MAX_QUALITY = 92;
 const MIN_SCALE = 0.05;
+/** Encoding is slow, and nobody can see the difference that the last 2% would make. */
+const CLOSE_ENOUGH = 0.98;
+
+interface Measured {
+  quality: number;
+  bytes: number;
+}
+
+/**
+ * File size grows roughly exponentially with quality, so a straight line through the logarithms
+ * lands close. Every third try takes the middle instead, in case a picture behaves differently.
+ */
+function nextQuality(low: Measured, high: Measured, maxBytes: number, tries: number): number {
+  const span = high.quality - low.quality;
+  const share = Math.log(maxBytes / low.bytes) / Math.log(high.bytes / low.bytes);
+  const useMiddle = tries % 3 === 2 || !(share > 0 && share < 1);
+  const guess = low.quality + Math.floor(span * (useMiddle ? 0.5 : share));
+  return Math.min(high.quality - 1, Math.max(low.quality + 1, guess));
+}
 
 /**
  * Finds the best result under a size limit. Quality drops first, down to a floor where images
@@ -41,16 +60,18 @@ export async function fitToSize<T>(options: {
   if (!hasQuality) return { attempt: floor, fits: true };
 
   let winner = floor;
-  let low = MIN_QUALITY + 1;
-  let high = MAX_QUALITY - (scale === 1 ? 1 : 0);
-  while (low <= high) {
-    const quality = Math.floor((low + high) / 2);
+  let low = { quality: MIN_QUALITY, bytes: floor.bytes };
+  // At a smaller scale the top quality was never tried, so its size is estimated.
+  let high = { quality: MAX_QUALITY + (scale === 1 ? 0 : 1), bytes: best.bytes * scale ** 2 };
+  for (let tries = 0; high.quality - low.quality > 1; tries++) {
+    if (winner.bytes >= maxBytes * CLOSE_ENOUGH) break;
+    const quality = nextQuality(low, high, maxBytes, tries);
     const attempt = await attemptAt(quality, scale);
     if (attempt.bytes <= maxBytes) {
       winner = attempt;
-      low = quality + 1;
+      low = attempt;
     } else {
-      high = quality - 1;
+      high = attempt;
     }
   }
   return { attempt: winner, fits: true };
