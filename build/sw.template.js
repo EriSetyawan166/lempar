@@ -2,12 +2,8 @@ const CACHE = `lempar-${'__VERSION__'}`;
 const PRECACHE = '__PRECACHE__';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting()),
-  );
+  // No skipWaiting: an open tab still needs the old files for its lazy imports.
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
 });
 
 self.addEventListener('activate', (event) => {
@@ -32,7 +28,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then(async (cached) => {
+    // Servers may send `Vary: Origin`, but these files are the same for every request.
+    caches.match(request, { ignoreVary: true }).then(async (cached) => {
       if (cached) return cached;
       const response = await fetch(request);
       if (response.ok) {
